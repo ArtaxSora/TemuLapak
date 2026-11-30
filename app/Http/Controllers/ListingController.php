@@ -28,7 +28,16 @@ class ListingController extends Controller
 
         $items = Marketplace::cards()->where('status_verifikasi', 'DISETUJUI')->orderByDesc('id_tempat')->with(['fees', 'facilities'])->limit(3)->get();
 
-        return view('market.home', compact('items'));
+        $heroSlides = Marketplace::cards()
+            ->where('status_verifikasi', 'DISETUJUI')
+            ->whereHas('photos')
+            ->inRandomOrder()
+            ->limit(8)
+            ->get()
+            ->filter(fn ($item) => filled($item->foto))
+            ->values();
+
+        return view('market.home', compact('items', 'heroSlides'));
     }
 
     public function search(Request $r)

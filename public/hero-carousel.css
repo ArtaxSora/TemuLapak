@@ -1,0 +1,279 @@
+.hero--carousel {
+    position: relative;
+    overflow: hidden;
+    background: #142b2b;
+    color: #ffffff;
+    padding: clamp(72px, 7.2vw, 108px) var(--gutter) clamp(36px, 4vw, 56px);
+}
+
+.hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+
+.hero-slide {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    transform: scale(1.06);
+    transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1), transform 7s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+
+.hero-slide.is-active {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.hero-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+.hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 85% 75% at 50% 42%, rgba(15, 35, 35, 0.72) 0%, rgba(15, 35, 35, 0.48) 68%, rgba(11, 27, 27, 0.68) 100%),
+        linear-gradient(180deg, rgba(16, 36, 36, 0.58) 0%, rgba(16, 36, 36, 0.42) 45%, rgba(11, 27, 27, 0.82) 100%);
+}
+
+.hero--carousel .wrap {
+    position: relative;
+    z-index: 2;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+}
+
+.hero--carousel .wrap > * {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.hero--carousel .hero-kicker {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(15, 38, 38, 0.58);
+    border: 1px solid rgba(210, 233, 233, 0.28);
+    backdrop-filter: blur(8px);
+    color: #d4f0f0;
+    letter-spacing: 0.07em;
+}
+
+.hero--carousel h1 {
+    color: #ffffff;
+    text-wrap: balance;
+    text-shadow: 0 2px 22px rgba(7, 20, 20, 0.45);
+}
+
+.hero--carousel > .wrap > p {
+    color: #eaf6f6;
+    text-wrap: balance;
+    text-shadow: 0 1px 14px rgba(7, 20, 20, 0.4);
+}
+
+.hero--carousel .searchbar {
+    background: #ffffff;
+    color: var(--ink);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow: 0 20px 44px rgba(7, 22, 22, 0.36), 0 4px 12px rgba(7, 22, 22, 0.16);
+}
+
+.hero--carousel .searchbar label {
+    color: var(--ink);
+}
+
+.hero--carousel .searchbar input,
+.hero--carousel .searchbar select {
+    background-color: #ffffff;
+    color: var(--ink);
+    border-color: #93abab;
+}
+
+.hero--carousel .searchbar input::placeholder {
+    color: #586e6e;
+    opacity: 1;
+}
+
+.hero--carousel .checks {
+    gap: 12px;
+}
+
+.hero--carousel .checks span {
+    color: #f2fafa;
+    background: rgba(12, 30, 30, 0.6);
+    border: 1px solid rgba(210, 233, 233, 0.24);
+    backdrop-filter: blur(8px);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-weight: 500;
+}
+
+.hero-check-icon {
+    flex-shrink: 0;
+    color: #7ee3b8;
+}
+
+.hero-bar {
+    width: min(100%, 1200px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 8px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(227, 244, 244, 0.2);
+}
+
+.hero-credit {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #e6f5f5;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    text-decoration: none;
+    text-align: left;
+    min-width: 0;
+}
+
+.hero-credit svg {
+    flex-shrink: 0;
+    color: #96dede;
+}
+
+.hero-credit span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hero-credit:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+.hero-controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+}
+
+.hero-dots {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.hero-dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(227, 244, 244, 0.42);
+    transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.hero-dot:hover {
+    background: rgba(255, 255, 255, 0.8);
+}
+
+.hero-dot.is-active {
+    width: 24px;
+    background: #ffffff;
+}
+
+.hero-nav-btns {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hero-arrow {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(14, 34, 34, 0.62);
+    border: 1px solid rgba(227, 244, 244, 0.3);
+    color: #ffffff;
+    backdrop-filter: blur(6px);
+}
+
+.hero-arrow:hover {
+    background: rgba(36, 63, 63, 0.92);
+    border-color: rgba(255, 255, 255, 0.65);
+}
+
+.hero--carousel a:focus-visible,
+.hero--carousel button:focus-visible {
+    outline: 2px solid #9be8d8;
+    outline-offset: 2px;
+}
+
+@media (max-width: 850px) {
+    .hero--carousel {
+        padding: 56px var(--gutter) 36px;
+    }
+    .hero--carousel h1 {
+        font-size: 40px;
+        line-height: 1.14;
+    }
+}
+
+@media (max-width: 600px) {
+    .hero--carousel {
+        padding: 44px var(--gutter) 28px;
+    }
+    .hero--carousel h1 {
+        font-size: 32px;
+    }
+    .hero--carousel .wrap {
+        gap: 20px;
+    }
+    .hero--carousel .checks {
+        width: 100%;
+        gap: 8px;
+    }
+    .hero--carousel .checks span {
+        font-size: 13px;
+        padding: 6px 12px;
+    }
+    .hero-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    .hero-credit {
+        align-items: flex-start;
+    }
+    .hero-credit span {
+        white-space: normal;
+    }
+    .hero-controls {
+        justify-content: space-between;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-slide {
+        transition: opacity 0.25s ease;
+        transform: none;
+    }
+    .hero-slide.is-active {
+        transform: none;
+    }
+}
