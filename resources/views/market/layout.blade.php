@@ -13,7 +13,7 @@
     <script defer src="/money-input.js"></script>
     <script defer src="/nav-menu.js?v=1"></script>
     <script defer src="/custom-select.js?v=1"></script>
-    <script defer src="/custom-date.js?v=1"></script>
+    <script defer src="/custom-date.js?v=2"></script>
     @stack('styles')
 </head>
 <body>

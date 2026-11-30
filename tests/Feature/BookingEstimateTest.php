@@ -18,7 +18,13 @@ test('calendar periods calculate each cost and enforce the actual minimum durati
     $leap = BookingEstimate::calculate('2028-01-31', '2028-02-28', array_replace($terms, ['durasi_minimal' => '1 bulan']));
     expect($leap['units'])->toBe(1)->and($leap['eligible'])->toBeTrue();
     $extra = BookingEstimate::calculate('2026-12-01', '2027-03-01', $terms);
-    expect($extra['units'])->toBe(4)->and($extra['rounded'])->toBeTrue();
+    expect($extra['units'])->toBe(4)
+        ->and($extra['rounded'])->toBeTrue()
+        ->and($extra['extra_days'])->toBe(1)
+        ->and($extra['snap_prev'])->toBe(['units' => 3, 'end' => '2027-02-28'])
+        ->and($extra['snap_full'])->toBe(['units' => 4, 'end' => '2027-03-31']);
+    $tooShortSnap = BookingEstimate::calculate('2026-12-01', '2027-02-10', $terms);
+    expect($tooShortSnap['eligible'])->toBeFalse()->and($tooShortSnap['snap_prev'])->toBeNull();
 });
 
 test('live estimate matches saved booking and remains fixed after listing prices change', function () {

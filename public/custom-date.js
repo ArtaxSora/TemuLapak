@@ -319,6 +319,16 @@
             });
         }
 
+        // Sync display when native value is changed programmatically (e.g. quick-snap buttons)
+        native.addEventListener('change', () => {
+            const nextDisplay = isoToDisplay(native.value);
+            if (textInput.value !== nextDisplay) {
+                textInput.value = nextDisplay;
+            }
+            textInput.setCustomValidity('');
+            close();
+        });
+
         // Initial sync from server-rendered value (e.g. old() or query params)
         if (native.value) {
             textInput.value = isoToDisplay(native.value);

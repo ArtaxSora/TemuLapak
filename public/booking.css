@@ -21,8 +21,23 @@
 .booking-period small{font-size:12px;line-height:18px;letter-spacing:0;font-weight:400;color:var(--muted)}
 .booking-duration{display:flex;align-items:flex-start;gap:9px;background:var(--soft);border-radius:9px;padding:12px 14px;color:var(--ink);font-size:12px;line-height:18px;margin:16px 0}
 .booking-duration .table-icon{color:#287578;margin-top:1px}
+.booking-duration-body{display:grid;gap:10px;min-width:0;flex:1}
+.booking-duration.is-rounded{background:#fff8e8;border:1px solid #ecd9a8;color:#664506}
+.booking-duration.is-rounded .table-icon{color:#9a6b0d}
 .booking-duration.is-invalid{background:#fff0e9;color:#9b3928}
 .booking-duration.is-invalid .table-icon{color:inherit}
+.booking-snap-actions{display:flex;flex-wrap:wrap;gap:8px}
+.booking-snap-actions[hidden]{display:none}
+.booking-snap-btn{padding:6px 12px;border-radius:8px;font-size:12px;line-height:18px;font-weight:600;background:#ffffff;color:var(--ink);border:1px solid #c9d9d9;cursor:pointer;transition:background-color .14s ease,border-color .14s ease}
+.booking-snap-btn:hover{background:#eef7f7;border-color:#789595}
+.booking-snap-btn.is-primary{border-color:#287578;color:#1d595b}
+.booking-snap-btn.is-primary:hover{background:#e3f4f4}
+.booking-duration.is-rounded .booking-snap-btn{border-color:#dcc489;color:#5c3d04}
+.booking-duration.is-rounded .booking-snap-btn:hover{background:#fef2d2;border-color:#b9943c}
+.booking-duration.is-rounded .booking-snap-btn.is-primary{background:#243f3f;border-color:#243f3f;color:#ffffff}
+.booking-duration.is-rounded .booking-snap-btn.is-primary:hover{background:#345656}
+.booking-duration.is-invalid .booking-snap-btn.is-primary{border-color:#c66552;color:#8f2f20}
+.booking-duration.is-invalid .booking-snap-btn.is-primary:hover{background:#fde4dc}
 .booking-rules ul{padding:0;margin:0 0 20px;list-style:none;display:grid;gap:14px}
 .booking-rules li{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:22px}
 .booking-rules li .table-icon{color:#287578;margin-top:3px}

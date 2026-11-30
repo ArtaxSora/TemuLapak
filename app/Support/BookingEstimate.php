@@ -73,11 +73,30 @@ class BookingEstimate
             $eligible = $end->greaterThanOrEqualTo($minimumEnd);
         }
 
+        $fullBoundary = self::boundary($start, $units, $unit);
+        $rounded = ! $fullBoundary->equalTo($end);
+        $extraDays = 0;
+        $snapPrev = null;
+        $snapFull = null;
+        if ($rounded && $unit !== 'hari') {
+            $prevUnits = $units - 1;
+            if ($prevUnits >= 1) {
+                $prevBoundary = self::boundary($start, $prevUnits, $unit);
+                $extraDays = max(0, (int) $prevBoundary->diffInDays($end));
+                $prevEligible = $minimumEnd === null || $prevBoundary->greaterThanOrEqualTo($minimumEnd);
+                if ($prevEligible) {
+                    $snapPrev = ['units' => $prevUnits, 'end' => $prevBoundary->subDay()->toDateString()];
+                }
+            }
+            $snapFull = ['units' => $units, 'end' => $fullBoundary->subDay()->toDateString()];
+        }
+
         return [
             'units' => $units, 'unit' => $unit, 'days' => $days,
             'lines' => $lines, 'total' => round(array_sum(array_column($lines, 'total')), 2),
             'rental_total' => $lines[0]['total'], 'unknown_usage' => $unknownUsage,
-            'rounded' => ! self::boundary($start, $units, $unit)->equalTo($end),
+            'rounded' => $rounded, 'extra_days' => $extraDays,
+            'snap_prev' => $snapPrev, 'snap_full' => $snapFull,
             'eligible' => $eligible, 'minimum' => $minimum,
             'minimum_end' => $minimumEnd?->subDay()->toDateString(),
         ];

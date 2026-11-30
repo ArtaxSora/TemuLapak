@@ -4,7 +4,8 @@
     const start = form.elements.tanggal_mulai;
     const end = form.elements.tanggal_selesai;
     const duration = form.querySelector('[data-duration]');
-    const durationBox = duration.parentElement;
+    const durationBox = duration.closest('.booking-duration') || duration.parentElement;
+    const snapActions = form.querySelector('[data-snap-actions]');
     const lines = form.querySelector('[data-cost-lines]');
     const initialLines = lines.innerHTML;
     const total = form.querySelector('[data-estimate-total]');
@@ -20,6 +21,27 @@
     let pending;
     let revision = 0;
 
+    function setSnaps(items) {
+        if (!snapActions) return;
+        snapActions.replaceChildren();
+        if (!items.length) {
+            snapActions.hidden = true;
+            return;
+        }
+        items.forEach(item => {
+            const snapBtn = document.createElement('button');
+            snapBtn.type = 'button';
+            snapBtn.className = item.primary ? 'booking-snap-btn is-primary' : 'booking-snap-btn';
+            snapBtn.textContent = item.label;
+            snapBtn.addEventListener('click', () => {
+                end.value = item.iso;
+                end.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+            snapActions.append(snapBtn);
+        });
+        snapActions.hidden = false;
+    }
+
     async function refresh() {
         const current = ++revision;
         pending?.abort();
@@ -28,8 +50,9 @@
         lines.innerHTML = initialLines;
         total.textContent = '—';
         note.textContent = originalNote;
-        durationBox.classList.remove('is-invalid');
+        durationBox.classList.remove('is-invalid', 'is-rounded');
         durationBox.removeAttribute('aria-busy');
+        setSnaps([]);
         end.setCustomValidity('');
         end.min = start.value || start.min;
         if (!start.value || !end.value) {
@@ -66,14 +89,37 @@
             total.textContent = currency(estimate.total);
             note.textContent = 'Setiap biaya mengikuti periode masing-masing. Sisa periode dibulatkan ke atas. ' + (estimate.unknown_usage ? 'Total belum termasuk pemakaian yang belum diperkirakan. ' : '') + 'Tagihan pemakaian mengikuti penggunaan sebenarnya. Tidak ada pembayaran di langkah ini.';
             const charged = estimate.units + ' ' + estimate.unit;
-            duration.textContent = estimate.rounded
-                ? 'Durasi sewa: ' + estimate.days + ' hari · dihitung ' + charged + ' (pembulatan ke atas).'
-                : 'Durasi sewa: ' + charged + (estimate.minimum_end ? ' (sesuai durasi minimal ' + estimate.minimum + ').' : '.');
             if (!estimate.eligible) {
                 const message = 'Durasi belum memenuhi minimal ' + estimate.minimum + '. Pilih tanggal selesai paling cepat ' + formatDate(estimate.minimum_end) + '.';
                 duration.textContent = message;
                 durationBox.classList.add('is-invalid');
                 end.setCustomValidity(message);
+                if (estimate.minimum_end) {
+                    setSnaps([{ label: 'Pas-kan ke minimal (' + formatDate(estimate.minimum_end) + ')', iso: estimate.minimum_end, primary: true }]);
+                }
+            } else if (estimate.rounded) {
+                duration.textContent = estimate.extra_days > 0 && estimate.snap_prev
+                    ? 'Durasi sewa: ' + estimate.days + ' hari (lebih ' + estimate.extra_days + ' hari dari ' + estimate.snap_prev.units + ' ' + estimate.unit + ') · dihitung ' + charged + ' (pembulatan ke atas).'
+                    : 'Durasi sewa: ' + estimate.days + ' hari · dihitung ' + charged + ' (pembulatan ke atas).';
+                durationBox.classList.add('is-rounded');
+                const snaps = [];
+                if (estimate.snap_prev) {
+                    snaps.push({
+                        label: 'Pas-kan ke ' + estimate.snap_prev.units + ' ' + estimate.unit + ' (' + formatDate(estimate.snap_prev.end) + ')',
+                        iso: estimate.snap_prev.end,
+                        primary: true,
+                    });
+                }
+                if (estimate.snap_full) {
+                    snaps.push({
+                        label: 'Maksimalkan ' + estimate.snap_full.units + ' ' + estimate.unit + ' (' + formatDate(estimate.snap_full.end) + ')',
+                        iso: estimate.snap_full.end,
+                        primary: !estimate.snap_prev,
+                    });
+                }
+                setSnaps(snaps);
+            } else {
+                duration.textContent = 'Durasi sewa: ' + charged + (estimate.minimum_end ? ' (sesuai durasi minimal ' + estimate.minimum + ').' : '.');
             }
             button.disabled = !estimate.eligible;
         } catch (error) {

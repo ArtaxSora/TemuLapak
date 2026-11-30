@@ -1,8 +1,8 @@
 @extends('market.layout')
 @section('title','Ajukan Booking')
 @push('styles')
-<link rel="stylesheet" href="/booking.css">
-<script defer src="/booking-estimate.js?v=2"></script>
+<link rel="stylesheet" href="/booking.css?v=2">
+<script defer src="/booking-estimate.js?v=3"></script>
 @endpush
 @section('content')
 <div class="booking-ui">
@@ -26,7 +26,7 @@
             <label>Tanggal mulai *<input name="tanggal_mulai" required type="date" min="{{now('Asia/Jakarta')->toDateString()}}" value="{{old('tanggal_mulai')}}" aria-describedby="start-help"><small id="start-help">Tidak boleh sebelum tanggal pengajuan</small></label>
             <label>Tanggal selesai *<input name="tanggal_selesai" required type="date" min="{{now('Asia/Jakarta')->toDateString()}}" value="{{old('tanggal_selesai')}}" aria-describedby="end-help"><small id="end-help">Tanggal terakhir termasuk dalam masa sewa</small></label>
         </div>
-        <div class="booking-duration" role="status" aria-live="polite"><img src="/media/imgIkonCalendar.svg" class="table-icon" alt=""><span data-duration>Pilih tanggal mulai dan selesai untuk menghitung durasi sewa.</span></div>
+        <div class="booking-duration" role="status" aria-live="polite"><img src="/media/imgIkonCalendar.svg" class="table-icon" alt=""><div class="booking-duration-body"><span data-duration>Pilih tanggal mulai dan selesai untuk menghitung durasi sewa.</span><div class="booking-snap-actions" data-snap-actions hidden></div></div></div>
         <label>Catatan untuk pemilik (opsional)<textarea name="catatan" maxlength="2000" placeholder="Contoh: Saya berjualan minuman dan ingin mulai di awal bulan." aria-describedby="note-help">{{old('catatan')}}</textarea><small id="note-help">Catatan dibaca pemilik sebelum memutuskan.</small></label>
     </section>
     <section class="panel booking-rules">
