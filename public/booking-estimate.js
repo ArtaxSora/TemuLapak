@@ -13,6 +13,10 @@
     const note = form.querySelector('[data-estimate-note]');
     const originalNote = note.textContent;
     const currency = value => 'Rp ' + new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(value);
+    const formatDate = iso => {
+        const [y, m, d] = String(iso || '').split('-');
+        return d && m && y ? `${d}/${m}/${y}` : iso;
+    };
     let pending;
     let revision = 0;
 
@@ -66,7 +70,7 @@
                 ? 'Durasi sewa: ' + estimate.days + ' hari · dihitung ' + charged + ' (pembulatan ke atas).'
                 : 'Durasi sewa: ' + charged + (estimate.minimum_end ? ' (sesuai durasi minimal ' + estimate.minimum + ').' : '.');
             if (!estimate.eligible) {
-                const message = 'Durasi belum memenuhi minimal ' + estimate.minimum + '. Pilih tanggal selesai paling cepat ' + new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(new Date(estimate.minimum_end + 'T12:00:00')) + '.';
+                const message = 'Durasi belum memenuhi minimal ' + estimate.minimum + '. Pilih tanggal selesai paling cepat ' + formatDate(estimate.minimum_end) + '.';
                 duration.textContent = message;
                 durationBox.classList.add('is-invalid');
                 end.setCustomValidity(message);

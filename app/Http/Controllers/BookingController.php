@@ -43,7 +43,8 @@ class BookingController extends Controller
             $terms = $item->bookingTerms();
             $terms['estimate'] = BookingEstimate::calculate($dates['tanggal_mulai'], $dates['tanggal_selesai'], $terms);
             if (! $terms['estimate']['eligible']) {
-                throw ValidationException::withMessages(['tanggal_selesai' => 'Durasi sewa minimal '.$terms['durasi_minimal'].'. Pilih tanggal selesai paling cepat '.$terms['estimate']['minimum_end'].'.']);
+                $minEnd = \Carbon\CarbonImmutable::parse($terms['estimate']['minimum_end'])->format('d/m/Y');
+                throw ValidationException::withMessages(['tanggal_selesai' => 'Durasi sewa minimal '.$terms['durasi_minimal'].'. Pilih tanggal selesai paling cepat '.$minEnd.'.']);
             }
             $bid = Booking::create($dates + ['ringkasan_sewa' => $terms] + ['id_tempat' => $id, 'id_penyewa' => $r->user()->id, 'status_booking' => 'MENUNGGU_KONFIRMASI'])->getKey();
             Marketplace::status($item, 'MENUNGGU_KONFIRMASI', $r->user()->id);

@@ -2,7 +2,7 @@
 @section('title','Ajukan Booking')
 @push('styles')
 <link rel="stylesheet" href="/booking.css">
-<script defer src="/booking-estimate.js"></script>
+<script defer src="/booking-estimate.js?v=2"></script>
 @endpush
 @section('content')
 <div class="booking-ui">

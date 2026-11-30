@@ -24,7 +24,7 @@ test('owner table filters statuses and excludes other owners bookings', function
     $place = Tempat::firstOrFail();
     $tenant = User::where('peran', 'PENYEWA')->firstOrFail();
     Booking::create(['id_tempat' => $place->getKey(), 'id_penyewa' => $tenant->id, 'tanggal_mulai' => '2026-12-01', 'tanggal_selesai' => '2027-02-28', 'status_booking' => 'MENUNGGU_KONFIRMASI', 'ringkasan_sewa' => ['harga' => 2000000, 'satuan' => 'bulan']]);
-    $this->actingAs($place->pemilik)->get('/pemilik/booking?status=MENUNGGU_KONFIRMASI')->assertOk()->assertSee('Rp 6.000.000')->assertSee('3 bulan')->assertSee('1 Des 2026')->assertSee('Lihat Detail');
+    $this->actingAs($place->pemilik)->get('/pemilik/booking?status=MENUNGGU_KONFIRMASI')->assertOk()->assertSee('Rp 6.000.000')->assertSee('3 bulan')->assertSee('01/12/2026')->assertSee('Lihat Detail');
     $this->get('/pemilik/booking?status=DITOLAK')->assertOk()->assertDontSee('Rp 6.000.000');
     $other = User::factory()->create(['peran' => 'PEMILIK'])->refresh();
     $this->actingAs($other)->get('/pemilik/booking')->assertOk()->assertDontSee('Rp 6.000.000');

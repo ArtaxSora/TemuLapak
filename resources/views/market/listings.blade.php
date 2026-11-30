@@ -27,7 +27,7 @@
                 <td><b>{{$i->nama_tempat}}</b><small>{{$i->lokasi}}</small></td>
                 <td>{{$i->pemilik->name}}</td>
                 <td>{{['BOOTH'=>'Booth Event','KIOS'=>'Kios','RUKO'=>'Ruko'][$i->jenis_tempat] ?? $i->jenis_tempat}}</td>
-                <td class="date-range">{{$i->updated_at?->locale('id')->translatedFormat('j M Y')}}</td>
+                <td class="date-range">{{$i->updated_at?->setTimezone('Asia/Jakarta')->format('d/m/Y')}}</td>
                 <td>@if($issue)<span class="inspection-issue">@include('market.table-icon',['icon'=>'alert']){{$issue}}</span>@else Data lengkap @endif</td>
                 <td>@include('market.status-badge',['status'=>$i->status_verifikasi])</td>
                 <td><a class="btn secondary" href="/tempat/{{$i->id_tempat}}">Periksa</a></td>

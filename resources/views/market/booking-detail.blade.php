@@ -8,7 +8,7 @@
 @if($owner)
 @include('market.pagehead',['heading'=>'Detail Pengajuan Booking','parent'=>'Booking Masuk','parentUrl'=>'/pemilik/booking','description'=>$b->tempat->nama_tempat])
 <div class="frame detail workarea"><div class="flow"><section class="panel"><h2>Penyewa</h2><b>{{$b->penyewa->name}}</b><p>{{$b->penyewa->email}} · {{$b->penyewa->no_telepon}}</p></section>
-<section class="panel"><h2>Tempat yang diajukan</h2><h3>{{$b->tempat->nama_tempat}}</h3><p>{{$b->tempat->lokasi}}</p></section><section class="panel"><h2>Periode sewa</h2><dl class="spec-list"><dt>Tanggal mulai</dt><dd>{{$b->tanggal_mulai}}</dd><dt>Tanggal selesai</dt><dd>{{$b->tanggal_selesai}}</dd></dl></section><section class="panel"><h2>Catatan penyewa</h2><p>{{$b->catatan ?: 'Tidak ada catatan.'}}</p></section>
+<section class="panel"><h2>Tempat yang diajukan</h2><h3>{{$b->tempat->nama_tempat}}</h3><p>{{$b->tempat->lokasi}}</p></section><section class="panel"><h2>Periode sewa</h2><dl class="spec-list"><dt>Tanggal mulai</dt><dd>{{\Carbon\Carbon::parse($b->tanggal_mulai)->format('d/m/Y')}}</dd><dt>Tanggal selesai</dt><dd>{{\Carbon\Carbon::parse($b->tanggal_selesai)->format('d/m/Y')}}</dd></dl></section><section class="panel"><h2>Catatan penyewa</h2><p>{{$b->catatan ?: 'Tidak ada catatan.'}}</p></section>
 @else
 <div class="frame booking-confirmation workarea">
     <div class="booking-confirmation-heading">
@@ -20,7 +20,7 @@
         <h2>Ringkasan pengajuan</h2>
         <dl class="booking-summary-lines">
             <div><dt>Tempat</dt><dd>{{$b->tempat->nama_tempat}}</dd></div>
-            <div><dt>Periode</dt><dd>{{\Carbon\Carbon::parse($b->tanggal_mulai)->locale('id')->translatedFormat('j F Y')}} – {{\Carbon\Carbon::parse($b->tanggal_selesai)->locale('id')->translatedFormat('j F Y')}}</dd></div>
+            <div><dt>Periode</dt><dd>{{\Carbon\Carbon::parse($b->tanggal_mulai)->format('d/m/Y')}} – {{\Carbon\Carbon::parse($b->tanggal_selesai)->format('d/m/Y')}}</dd></div>
             <div><dt>Estimasi total</dt><dd>Rp {{number_format($estimate['total'],0,',','.')}}@if($estimate['unknown_usage'] ?? false)<small class="estimate-unknown">Belum termasuk pemakaian yang belum diperkirakan</small>@endif</dd></div>
             <div class="booking-status-row"><dt>Status booking</dt><dd>@include('market.status-badge',['status'=>$b->status_booking])</dd></div>
             <div><dt>Status tempat</dt><dd>@include('market.status-badge',['status'=>$b->tempat->status_tempat])</dd></div>

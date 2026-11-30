@@ -19,7 +19,7 @@
                 <tr>
                     <td><b>{{$booking->penyewa->name}}</b><small>{{$booking->penyewa->no_telepon}}</small></td>
                     <td><b>{{$booking->tempat->nama_tempat}}</b><small>{{['BOOTH'=>'Booth Event','KIOS'=>'Kios','RUKO'=>'Ruko'][$booking->tempat->jenis_tempat] ?? $booking->tempat->jenis_tempat}} · {{$booking->tempat->lokasi}}</small></td>
-                    <td><span class="date-range">{{\Carbon\Carbon::parse($booking->tanggal_mulai)->locale('id')->translatedFormat('j M Y')}} – {{\Carbon\Carbon::parse($booking->tanggal_selesai)->locale('id')->translatedFormat('j M Y')}}</span><small>{{$estimate['units']}} {{$estimate['unit']}}</small></td>
+                    <td><span class="date-range">{{\Carbon\Carbon::parse($booking->tanggal_mulai)->format('d/m/Y')}} – {{\Carbon\Carbon::parse($booking->tanggal_selesai)->format('d/m/Y')}}</span><small>{{$estimate['units']}} {{$estimate['unit']}}</small></td>
                     <td class="money" title="Estimasi sewa dan biaya tambahan sesuai periode">Rp {{number_format($estimate['total'], 0, ',', '.')}}@if($estimate['unknown_usage'] ?? false)<small>+ biaya pemakaian</small>@endif</td>
                     <td>@include('market.status-badge', ['status'=>$booking->status_booking])</td>
                     <td><a class="btn secondary" href="/pemilik/booking/{{$booking->id_booking}}">Lihat Detail</a></td>
