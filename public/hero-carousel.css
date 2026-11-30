@@ -57,17 +57,6 @@
     max-width: 100%;
 }
 
-.hero--carousel .hero-kicker {
-    display: inline-block;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: rgba(15, 38, 38, 0.58);
-    border: 1px solid rgba(210, 233, 233, 0.28);
-    backdrop-filter: blur(8px);
-    color: #d4f0f0;
-    letter-spacing: 0.07em;
-}
-
 .hero--carousel h1 {
     color: #ffffff;
     text-wrap: balance;

@@ -1,5 +1,5 @@
 @extends('market.layout')
-@push('styles')<link rel="stylesheet" href="/hero-carousel.css?v=2">@endpush
+@push('styles')<link rel="stylesheet" href="/hero-carousel.css?v=3">@endpush
 @section('content')
 @php($hasSlides = isset($heroSlides) && $heroSlides->isNotEmpty())
 <section class="hero{{ $hasSlides ? ' hero--carousel' : '' }}" @if($hasSlides) data-hero-carousel @endif>
@@ -23,7 +23,6 @@
         <div class="hero-scrim" aria-hidden="true"></div>
     @endif
     <div class="wrap">
-        <small class="hero-kicker">MARKETPLACE TEMPAT USAHA UNTUK UMKM</small>
         <h1>Temukan lapak yang tepat, mulai langkah usaha hebat.</h1>
         <p>Cari booth event, kios, dan ruko dengan biaya yang jelas dan aturan sewa yang mudah dipahami.</p>
         <form class="searchbar" action="/cari">
