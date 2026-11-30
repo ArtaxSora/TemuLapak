@@ -1,5 +1,13 @@
 .lapak-filter {
     align-self: start;
+    position: sticky;
+    top: calc(var(--header-height, 73px) + 20px);
+    max-height: calc(100vh - var(--header-height, 73px) - 40px);
+    max-height: calc(100dvh - var(--header-height, 73px) - 40px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #b8cccc transparent;
     padding: 24px;
     border: 1px solid #d3e0e0;
     border-radius: 16px;
@@ -28,4 +36,4 @@
 .filter-actions button { min-height: 48px; }
 .filter-actions a { padding: 7px; font-weight: 600; color: #243f3f; text-decoration: none; }
 .filter-actions a:hover { text-decoration: underline; }
-@media(max-width:850px){.lapak-filter{width:100%}.filter-price label{max-width:100%}}
+@media(max-width:850px){.lapak-filter{position:static;max-height:none;overflow-y:visible;width:100%}.filter-price label{max-width:100%}}
