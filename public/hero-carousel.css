@@ -1,6 +1,5 @@
 .hero--carousel {
     position: relative;
-    overflow: hidden;
     background: #142b2b;
     color: #ffffff;
     padding: clamp(72px, 7.2vw, 108px) var(--gutter) clamp(36px, 4vw, 56px);
@@ -10,6 +9,7 @@
     position: absolute;
     inset: 0;
     z-index: 0;
+    overflow: hidden;
 }
 
 .hero-slide {

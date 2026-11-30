@@ -1,5 +1,5 @@
 @extends('market.layout')
-@push('styles')<link rel="stylesheet" href="/hero-carousel.css?v=3">@endpush
+@push('styles')<link rel="stylesheet" href="/hero-carousel.css?v=4">@endpush
 @section('content')
 @php($hasSlides = isset($heroSlides) && $heroSlides->isNotEmpty())
 <section class="hero{{ $hasSlides ? ' hero--carousel' : '' }}" @if($hasSlides) data-hero-carousel @endif>
