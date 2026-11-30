@@ -1,6 +1,6 @@
 @extends('market.layout')
 @section('title','Hasil pencarian lapak')
-@push('styles')<link rel="stylesheet" href="/lapak-filter.css?v=2">@endpush
+@push('styles')<link rel="stylesheet" href="/lapak-filter.css?v=3">@endpush
 @section('content')
 <form action="/cari">
 <section class="pagehead"><div class="frame"><nav><a href="/">Beranda</a> › Cari Lapak › Hasil Pencarian</nav><h1>Hasil pencarian lapak</h1><div class="searchbar search-summary"><label>Lokasi<input name="lokasi" value="{{request('lokasi')}}" placeholder="Ketik kawasan atau kota"></label><label>Jenis tempat<select data-quick-type><option value="multi" hidden @selected(count((array)request('jenis',[]))>1)>Beberapa jenis</option><option value="">Semua jenis</option>@foreach(['BOOTH'=>'Booth Event','KIOS'=>'Kios','RUKO'=>'Ruko'] as $v=>$label)<option value="{{$v}}" @selected((array)request('jenis',[])===[$v])>{{$label}}</option>@endforeach</select></label><label>Anggaran sewa<input type="text" inputmode="numeric" data-money data-quick-max value="{{request('max')}}" placeholder="Harga maksimum (Rp)"></label><button>Cari Lapak</button></div></div></section>
