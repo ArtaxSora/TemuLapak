@@ -66,3 +66,26 @@ test('one day bookings cost one day and invalid dates are rejected', function ()
     $this->post('/tempat/'.$place->getKey().'/booking', $dates)->assertSessionHasNoErrors();
     expect(Booking::count())->toBe(1);
 });
+
+test('guests and tenants can simulate costs on approved listings and hand off dates to booking form', function () {
+    $this->travelTo(now()->setDate(2026, 11, 18));
+    $this->seed();
+    $place = Tempat::where('jenis_tempat', 'BOOTH')->firstOrFail();
+    $dates = ['tanggal_mulai' => '2026-12-01', 'tanggal_selesai' => '2026-12-03'];
+
+    $this->get('/tempat/'.$place->getKey())->assertOk()->assertSee('Simulasi biaya sewa');
+    $this->getJson('/tempat/'.$place->getKey().'/simulasi?'.http_build_query($dates))
+        ->assertOk()
+        ->assertJsonPath('units', 3)
+        ->assertJsonPath('total', 2325000);
+
+    $place->update(['status_verifikasi' => 'MENUNGGU']);
+    $this->getJson('/tempat/'.$place->getKey().'/simulasi?'.http_build_query($dates))->assertNotFound();
+
+    $place->update(['status_verifikasi' => 'DISETUJUI']);
+    $tenant = User::where('peran', 'PENYEWA')->firstOrFail();
+    $this->actingAs($tenant)->get('/tempat/'.$place->getKey().'/booking?'.http_build_query($dates))
+        ->assertOk()
+        ->assertSee('value="2026-12-01"', false)
+        ->assertSee('value="2026-12-03"', false);
+});

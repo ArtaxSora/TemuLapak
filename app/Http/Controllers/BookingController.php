@@ -30,6 +30,15 @@ class BookingController extends Controller
         return response()->json(BookingEstimate::calculate($dates['tanggal_mulai'], $dates['tanggal_selesai'], $item->bookingTerms()));
     }
 
+    public function simulate(Request $r, int $id)
+    {
+        $dates = $this->dates($r);
+        $item = Tempat::with(['rules', 'fees'])->findOrFail($id);
+        abort_unless($item->status_verifikasi === 'DISETUJUI' || $r->user()?->peran === 'ADMIN' || $r->user()?->id === $item->id_pemilik, 404);
+
+        return response()->json(BookingEstimate::calculate($dates['tanggal_mulai'], $dates['tanggal_selesai'], $item->bookingTerms()));
+    }
+
     public function requestBooking(Request $r, int $id)
     {
         $dates = $this->dates($r);

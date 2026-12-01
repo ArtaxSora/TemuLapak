@@ -1,5 +1,9 @@
 @extends('market.layout')
 @section('title',$item->nama_tempat)
+@push('styles')
+<link rel="stylesheet" href="/detail-simulator.css?v=1">
+<script defer src="/detail-simulator.js?v=1"></script>
+@endpush
 @section('content')
 @php($admin=auth()->user()?->peran==='ADMIN')
 @include('market.pagehead',['heading'=>$admin?'Detail Verifikasi Listing':$item->nama_tempat,'description'=>($admin?$item->nama_tempat.' · ':'').ucfirst(strtolower($item->jenis_tempat)).' · '.$item->lokasi,'parent'=>$admin?'Antrean Verifikasi':'Cari Lapak','parentUrl'=>$admin?'/admin/verifikasi':'/cari'])
@@ -10,6 +14,31 @@
 @if($admin)<section class="panel"><h2>Harga dan biaya tambahan</h2>@include('market.price-lines')</section>@endif
 @include('market.rental-rules')
 @unless($admin)<section class="panel"><h2>Informasi pemilik</h2><b>{{$owner->name}}</b><p>Pemilik tempat · <a href="tel:{{$owner->no_telepon}}">{{$owner->no_telepon}}</a></p></section><section class="panel"><h2>Ulasan penyewa @if($reviews->count()) · {{number_format($reviews->avg('rating'),1)}} / 5 @endif</h2>@forelse($reviews as $review)<p><b>{{$review->booking->penyewa->name}} · {{$review->rating}}/5</b><br>{{$review->komentar}}</p>@empty<p>Belum ada ulasan.</p>@endforelse</section>@endunless</div>
-<aside class="panel stack">@if($admin)<h2>Checklist kelengkapan</h2>@foreach(['Foto tempat'=>$photos->isNotEmpty(),'Informasi tempat'=>filled($item->kondisi_tempat),'Harga sewa'=>$item->harga_sewa>0,'Aturan sewa'=>filled($rules)] as $label=>$ready)<div>{{$ready?'✓':'–'}} {{$label}}</div>@endforeach
+<aside class="panel stack detail-aside">@if($admin)<h2>Checklist kelengkapan</h2>@foreach(['Foto tempat'=>$photos->isNotEmpty(),'Informasi tempat'=>filled($item->kondisi_tempat),'Harga sewa'=>$item->harga_sewa>0,'Aturan sewa'=>filled($rules)] as $label=>$ready)<div>{{$ready?'✓':'–'}} {{$label}}</div>@endforeach
 @if($item->status_verifikasi==='MENUNGGU')<form method="post" class="stack" action="/admin/verifikasi/{{$item->id_tempat}}">@csrf<label>Catatan untuk pemilik<textarea name="catatan">{{old('catatan')}}</textarea></label><button name="status" value="DISETUJUI" @disabled($photos->isEmpty() || !$rules)>Setujui listing</button><button class="secondary" name="status" value="DITOLAK" data-confirm-title="Tolak listing ini?" data-confirm-message="Pemilik tempat akan menerima catatan penolakan yang Anda tulis." data-confirm-ok="Ya, tolak listing" data-confirm-tone="danger">Tolak listing</button></form>@else<p>Status verifikasi · {{$item->status_verifikasi}}</p>@endif
-@else<h2>Rincian biaya</h2>@include('market.price-lines')<span class="badge {{strtolower($item->status_tempat)}}">{{ucfirst(strtolower(str_replace('_',' ',$item->status_tempat)))}}</span>@if(!auth()->check() || auth()->user()->peran==='PENYEWA')@if($item->status_tempat==='TERSEDIA')<a class="btn" href="/tempat/{{$item->id_tempat}}/booking">Ajukan Booking</a>@else<button disabled>Tempat belum tersedia</button>@endif @endif @endif</aside></div>@endsection
+@else
+<div class="detail-aside-head"><h2>Rincian biaya</h2><span class="badge {{strtolower($item->status_tempat)}}">{{ucfirst(strtolower(str_replace('_',' ',$item->status_tempat)))}}</span></div>
+@include('market.price-lines')
+<section class="detail-sim" data-detail-simulator data-simulate-url="/tempat/{{$item->id_tempat}}/simulasi" aria-label="Simulasi biaya sewa">
+    <div class="detail-sim-head">
+        <h3>Simulasi biaya sewa</h3>
+        @if($rules?->durasi_minimal)<small class="detail-sim-min">Min. {{$rules->durasi_minimal}}</small>@endif
+    </div>
+    <div class="detail-sim-dates">
+        <label>Tanggal mulai<input name="sim_mulai" type="date" min="{{now('Asia/Jakarta')->toDateString()}}"></label>
+        <label>Tanggal selesai<input name="sim_selesai" type="date" min="{{now('Asia/Jakarta')->toDateString()}}"></label>
+    </div>
+    <div class="detail-sim-status" data-sim-status role="status" aria-live="polite">
+        <img src="/media/imgIkonCalendar.svg" alt="">
+        <div class="detail-sim-status-body">
+            <span data-sim-text>Pilih tanggal mulai dan selesai untuk melihat simulasi total biaya.</span>
+            <div class="detail-sim-snaps" data-sim-snaps hidden></div>
+        </div>
+    </div>
+    <div class="detail-sim-breakdown" data-sim-breakdown hidden>
+        <dl class="detail-sim-lines" data-sim-lines></dl>
+        <div class="detail-sim-total"><span>Estimasi total</span><strong data-sim-total>—</strong></div>
+        <p class="detail-sim-note" data-sim-note></p>
+    </div>
+</section>
+@if(!auth()->check() || auth()->user()->peran==='PENYEWA')@if($item->status_tempat==='TERSEDIA')<a class="btn" href="/tempat/{{$item->id_tempat}}/booking" data-book-link>Ajukan Booking</a>@else<button disabled>Tempat belum tersedia</button>@endif @endif @endif</aside></div>@endsection

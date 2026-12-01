@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [ListingController::class, 'home'])->name('home');
 Route::get('/cari', [ListingController::class, 'search']);
 Route::get('/tempat/{id}', [ListingController::class, 'detail'])->whereNumber('id');
+Route::get('/tempat/{id}/simulasi', [BookingController::class, 'simulate'])->whereNumber('id')->middleware('throttle:60,1');
 Route::get('/masuk', [AccountController::class, 'loginForm'])->name('login');
 Route::post('/masuk', [AccountController::class, 'login'])->middleware('throttle:10,1');
 Route::get('/daftar', [AccountController::class, 'registerForm']);
