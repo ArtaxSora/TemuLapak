@@ -6,12 +6,12 @@
     <title>@yield('title','Beranda') · TemuLapak</title>
     <link rel="stylesheet" href="/market.css">
     <link rel="stylesheet" href="/prototype.css">
-    <link rel="stylesheet" href="/nav-menu.css?v=2">
+    <link rel="stylesheet" href="/nav-menu.css?v=3">
     <link rel="stylesheet" href="/custom-select.css?v=2">
     <link rel="stylesheet" href="/custom-date.css?v=1">
     <link rel="stylesheet" href="/toasts.css">
     <script defer src="/money-input.js"></script>
-    <script defer src="/nav-menu.js?v=1"></script>
+    <script defer src="/nav-menu.js?v=2"></script>
     <script defer src="/custom-select.js?v=1"></script>
     <script defer src="/custom-date.js?v=2"></script>
     @stack('styles')

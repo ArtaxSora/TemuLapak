@@ -2,7 +2,11 @@
 $user = auth()->user();
 $role = $user?->peran;
 $ownerLink = $user ? '/pemilik/tempat/baru' : '/daftar?peran=PEMILIK';
-$hasUnread = $user ? $user->notifikasi()->whereNull('dibaca_pada')->exists() : false;
+$unreadCount = $user ? $user->notifikasi()->whereNull('dibaca_pada')->count() : 0;
+$hasUnread = $unreadCount > 0;
+$recentNotifications = ($user && $role !== 'ADMIN')
+    ? $user->notifikasi()->orderByDesc('id_notifikasi')->limit(3)->get()
+    : collect();
 $links = match($role) {
     'ADMIN' => ['/admin/verifikasi'=>'Antrean Verifikasi'],
     'PEMILIK' => ['/'=>'Beranda','/pemilik/tempat'=>'Tempat Saya','/pemilik/booking'=>'Booking Masuk'],
@@ -27,7 +31,14 @@ $links = match($role) {
                 @unless(request()->is('daftar'))<a class="btn" href="{{$ownerLink}}">Daftarkan Tempat</a>@endunless
             @else
                 @if($role==='PEMILIK' && !request()->is('pemilik/tempat/baru'))<a class="btn" href="{{$ownerLink}}">Tambah Tempat</a>@endif
-                @if($role!=='ADMIN')<a class="utility" href="/notifikasi"><img src="/media/imgIkonBell.svg" alt="">Notifikasi @if($hasUnread)<span aria-label="Belum dibaca" class="unread"></span>@endif</a>@endif
+                @if($role!=='ADMIN')
+                    <div class="notif-wrap" data-notif-wrap>
+                        <button type="button" class="utility notif-trigger" data-notif-toggle aria-expanded="false" aria-controls="notif-dropdown-desktop">
+                            <img src="/media/imgIkonBell.svg" alt="">Notifikasi @if($hasUnread)<span aria-label="Belum dibaca" class="unread"></span>@endif
+                        </button>
+                        @include('market.notif-dropdown', ['dropdownId' => 'notif-dropdown-desktop', 'recentNotifications' => $recentNotifications, 'unreadCount' => $unreadCount])
+                    </div>
+                @endif
                 <details class="menu">
                     <summary class="account-link"><img src="/media/imgIkonUser.svg" alt=""><span>{{$user->name}}<small>{{ucfirst(strtolower($role))}}</small></span></summary>
                     <div>
@@ -48,10 +59,13 @@ $links = match($role) {
         <div class="mobile-triggers">
             @auth
                 @if($role!=='ADMIN')
-                    <a class="mobile-icon-btn" href="/notifikasi" aria-label="Notifikasi{{ $hasUnread ? ' (ada yang belum dibaca)' : '' }}">
-                        <img src="/media/imgIkonBell.svg" alt="">
-                        @if($hasUnread)<span class="unread" aria-hidden="true"></span>@endif
-                    </a>
+                    <div class="notif-wrap notif-wrap--mobile" data-notif-wrap>
+                        <button type="button" class="mobile-icon-btn" data-notif-toggle aria-expanded="false" aria-controls="notif-dropdown-mobile" aria-label="Notifikasi{{ $hasUnread ? ' (ada yang belum dibaca)' : '' }}">
+                            <img src="/media/imgIkonBell.svg" alt="">
+                            @if($hasUnread)<span class="unread" aria-hidden="true"></span>@endif
+                        </button>
+                        @include('market.notif-dropdown', ['dropdownId' => 'notif-dropdown-mobile', 'recentNotifications' => $recentNotifications, 'unreadCount' => $unreadCount])
+                    </div>
                 @endif
             @endauth
             <button type="button" class="nav-burger" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav-panel" aria-label="Buka menu navigasi">
