@@ -30,7 +30,7 @@
 @endif
 @include('market.booking-cost-summary')
 @if($owner)</div><aside class="panel stack"><h2>Keputusan</h2><p class="infostrip">Status booking · {{ucfirst(strtolower(str_replace('_',' ',$b->status_booking)))}}</p>
-@if($b->status_booking==='MENUNGGU_KONFIRMASI')<form class="stack" method="post" action="/pemilik/booking/{{$b->id_booking}}/keputusan">@csrf<label>Alasan jika ditolak<textarea name="alasan">{{old('alasan')}}</textarea></label><button name="status" value="DIKONFIRMASI">Konfirmasi Booking</button><button class="secondary" name="status" value="DITOLAK" onclick="return confirm('Tolak booking ini?')">Tolak Booking</button></form>@endif @if($b->alasan_penolakan)<p>{{$b->alasan_penolakan}}</p>@endif<a href="/pemilik/booking">Kembali ke Booking Masuk</a></aside>
+@if($b->status_booking==='MENUNGGU_KONFIRMASI')<form class="stack" method="post" action="/pemilik/booking/{{$b->id_booking}}/keputusan">@csrf<label>Alasan jika ditolak<textarea name="alasan">{{old('alasan')}}</textarea></label><button name="status" value="DIKONFIRMASI">Konfirmasi Booking</button><button class="secondary" name="status" value="DITOLAK" data-confirm-title="Tolak pengajuan booking?" data-confirm-message="Pastikan alasan penolakan sudah diisi sebelum menolak booking ini." data-confirm-ok="Ya, tolak booking" data-confirm-tone="danger">Tolak Booking</button></form>@endif @if($b->alasan_penolakan)<p>{{$b->alasan_penolakan}}</p>@endif<a href="/pemilik/booking">Kembali ke Booking Masuk</a></aside>
 @else @if($b->alasan_penolakan)<p>{{$b->alasan_penolakan}}</p>@endif <div class="actions"><a class="btn" href="/booking">Lihat Booking Saya</a><a class="btn secondary" href="/cari">Cari Lapak Lain</a></div>@endif</div>
 </div>
 @endsection
