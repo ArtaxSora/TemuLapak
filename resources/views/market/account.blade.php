@@ -32,7 +32,7 @@
                 @endif
                 <label>Email<input type="email" name="email" value="{{old('email',auth()->user()?->email)}}" required autocomplete="email"></label>
                 @if($mode==='Masuk')
-                    <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+                    @include('market.password-field', ['passwordId' => 'login-password'])
                 @endif
                 <button>{{$mode==='Profil'?'Simpan profil':$mode}}</button>
                 @if($mode==='Masuk')

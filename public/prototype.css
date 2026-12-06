@@ -15,3 +15,17 @@ body{color:var(--ink);line-height:1.5}main{background:var(--warm)}.frame{width:c
 .formcols form.flow>.panel:first-of-type{margin-top:0}.formcols label small{font-weight:400;color:var(--muted);letter-spacing:0}.typechips{border:0;padding:0}.typechips label{display:inline-flex;position:relative;margin:6px 8px 0 0}.typechips input{position:absolute;opacity:0}.typechips span{display:block;border:1px solid #7a9292;border-radius:10px;padding:8px 16px}.typechips input:checked+span{background:var(--ink);color:white}.typechips input:focus-visible+span{outline:3px solid #2f6b6b}.partnav a[aria-current] span{background:var(--ink);color:white}
 html { scroll-padding-top: calc(var(--header-height, 73px) + 16px); }
 
+
+.password-field { display: grid; gap: 6px; }
+.password-control { position: relative; }
+.password-control input { width: 100%; padding-inline-end: 50px; }
+.password-control button { position: absolute; inset-block: 0; inset-inline-end: 2px; display: grid; place-items: center; width: 44px; padding: 0; background: transparent; border: 0; color: var(--ink); }
+.password-control button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.password-control button:not([data-revealed]) .password-eye-off,
+.password-control button[data-revealed] .password-eye { display: none; }
+.password-control button[hidden] { display: none; }
+.booking-payment-stack { display: grid; gap: 8px; }
+.payment-status { display: inline-grid; justify-items: start; gap: 4px; }
+.booking-summary-lines .payment-status { justify-items: end; }
+.payment-status .payment-paid { background: #d8eee1; color: #184e38; }
+.payment-time { font-size: 12px; color: var(--muted); }

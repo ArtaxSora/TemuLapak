@@ -23,8 +23,7 @@
         <small id="phone-help">10 sampai 15 digit angka</small>
     </label>
     <div class="register-password">
-        <label for="register-password">Kata sandi *</label>
-        <input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" aria-describedby="password-requirements" @error('password') aria-invalid="true" @enderror>
+        @include('market.password-field', ['passwordId' => 'register-password', 'isRegistration' => true])
         <ul id="password-requirements" class="password-requirements" aria-live="polite" aria-atomic="true">
             <li data-password-rule="length"><span class="requirement-icon" aria-hidden="true">○</span>Minimal 8 karakter<span class="requirement-state sr-only"> — Belum terpenuhi</span></li>
             <li data-password-rule="case"><span class="requirement-icon" aria-hidden="true">○</span>Huruf besar dan huruf kecil<span class="requirement-state sr-only"> — Belum terpenuhi</span></li>

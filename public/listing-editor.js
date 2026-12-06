@@ -93,12 +93,12 @@
     function acceptFiles(files) {
         let rejected = false;
         for (const file of files) {
-            if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 2 * 1024 * 1024) { rejected = true; continue; }
+            if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 10 * 1024 * 1024) { rejected = true; continue; }
             if (uploads.some(existing => existing.name === file.name && existing.size === file.size && existing.lastModified === file.lastModified)) continue;
             if (remainingExisting() + uploads.length >= 8) { notice('Maksimal 8 foto. Hapus salah satu foto sebelum menambah lagi.'); break; }
             uploads.push(file);
         }
-        if (rejected) notice('Gunakan foto JPG atau PNG dengan ukuran maksimal 2 MB.');
+        if (rejected) notice('Gunakan foto JPG atau PNG dengan ukuran maksimal 10 MB.');
         renderUploads();
     }
     document.querySelector('[data-choose-photos]').addEventListener('click', () => fileInput.click());
@@ -113,8 +113,58 @@
     ['dragover', 'dragenter'].forEach(name => drop.addEventListener(name, event => { event.preventDefault(); drop.classList.add('is-dragging'); }));
     drop.addEventListener('dragleave', () => drop.classList.remove('is-dragging'));
     drop.addEventListener('drop', event => { event.preventDefault(); drop.classList.remove('is-dragging'); acceptFiles([...event.dataTransfer.files]); });
-    form.addEventListener('submit', event => {
-        if (remainingExisting() + uploads.length < 1) { event.preventDefault(); notice('Tambahkan minimal 1 foto tempat.'); document.querySelector('[data-choose-photos]').focus(); }
+    const uploadedTokens = new Map();
+    let submitting = false;
+    form.addEventListener('submit', async event => {
+        if (remainingExisting() + uploads.length < 1) { event.preventDefault(); notice('Tambahkan minimal 1 foto tempat.'); document.querySelector('[data-choose-photos]').focus(); return; }
+        if (!fileInput.dataset.uploadUrl) return;
+        event.preventDefault();
+        if (submitting) return;
+        submitting = true;
+        const data = new FormData(form);
+        data.delete('foto[]');
+        const button = event.submitter || form.querySelector('.actions button');
+        const label = button.textContent;
+        const enabled = [...form.elements].filter(input => !input.disabled);
+        enabled.forEach(input => { input.disabled = true; });
+        form.setAttribute('aria-busy', 'true');
+        try {
+            for (const [index, file] of uploads.entries()) {
+                button.textContent = `Mengunggah foto ${index + 1} dari ${uploads.length}…`;
+                if (!uploadedTokens.has(file)) {
+                    const photo = new FormData();
+                    photo.append('_token', data.get('_token'));
+                    const direct = fileInput.hasAttribute('data-direct-upload') && file.size > 3 * 1024 * 1024;
+                    if (direct) photo.append('extension', file.type === 'image/png' ? 'png' : 'jpg');
+                    else photo.append('foto', file);
+                    const response = await fetch(fileInput.dataset.uploadUrl, { method: 'POST', body: photo, headers: { Accept: 'application/json' } });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok || !result.id) throw new Error(Object.values(result.errors || {}).flat()[0] || 'Unggah foto gagal. Silakan coba lagi.');
+                    if (direct) {
+                        if (!result.upload_url) throw new Error('Tautan unggah foto tidak tersedia.');
+                        const upload = await fetch(result.upload_url, {
+                            method: 'PUT', body: file, headers: { 'Content-Type': file.type },
+                        });
+                        if (!upload.ok) throw new Error('Unggah foto gagal. Silakan coba lagi.');
+                    }
+                    uploadedTokens.set(file, result.id);
+                }
+                data.append('uploaded_photos[]', uploadedTokens.get(file));
+            }
+            button.textContent = 'Menyimpan tempat…';
+            const response = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+            if (response.ok && response.redirected) { window.location.assign(response.url); return; }
+            const result = await response.json().catch(() => ({}));
+            if (result.errors?.uploaded_photos) uploadedTokens.clear();
+            throw new Error(Object.values(result.errors || {}).flat()[0] || 'Tempat belum tersimpan. Silakan coba lagi.');
+        } catch (error) {
+            notice(error.message || 'Koneksi terputus. Silakan coba lagi.');
+        } finally {
+            enabled.forEach(input => { input.disabled = false; });
+            button.textContent = label;
+            form.removeAttribute('aria-busy');
+            submitting = false;
+        }
     });
     const links = [...editor.querySelectorAll('.partnav a')];
     const markSection = () => {

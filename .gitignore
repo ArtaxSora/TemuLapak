@@ -5,6 +5,7 @@
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
+/public/uploads/
 /resources/js/actions
 /resources/js/routes
 /resources/js/wayfinder
@@ -42,3 +43,10 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+
+/.vercel
+/.env.deploy
+/.env.deploy.*
+
+.vercel
+.env*

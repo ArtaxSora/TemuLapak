@@ -1,0 +1,25 @@
+FROM dunglas/frankenphp:1-php8.5-bookworm AS base
+WORKDIR /app
+RUN install-php-extensions pdo_pgsql mbstring intl zip bcmath opcache \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
+FROM base AS build
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --no-interaction --prefer-dist --no-progress
+COPY . .
+RUN mkdir -p storage/framework/views storage/framework/cache/data storage/framework/sessions storage/logs bootstrap/cache \
+    && composer dump-autoload --no-dev --classmap-authoritative --no-scripts \
+    && php artisan package:discover --ansi \
+    && sed -i 's/\r$//' /app/deploy/start.sh \
+    && chmod +x /app/deploy/start.sh
+
+FROM base AS runtime
+COPY --from=build /app /app
+COPY deploy/Caddyfile /etc/caddy/Caddyfile
+COPY deploy/php.ini /usr/local/etc/php/conf.d/temulapak.ini
+ENV PORT=8080 APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr
+ENV LARAVEL_STORAGE_PATH=/tmp/temulapak/storage VIEW_COMPILED_PATH=/tmp/temulapak/storage/framework/views
+ENV XDG_DATA_HOME=/tmp/caddy/data XDG_CONFIG_HOME=/tmp/caddy/config
+EXPOSE 8080
+CMD ["sh", "/app/deploy/start.sh"]

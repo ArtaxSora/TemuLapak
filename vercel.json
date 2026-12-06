@@ -1,0 +1,6 @@
+{
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "framework": "container",
+    "regions": ["sin1"],
+    "crons": [{"path": "/internal/cleanup-photos", "schedule": "0 19 * * *"}]
+}

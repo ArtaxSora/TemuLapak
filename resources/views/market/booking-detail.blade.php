@@ -23,6 +23,9 @@
             <div><dt>Periode</dt><dd>{{\Carbon\Carbon::parse($b->tanggal_mulai)->format('d/m/Y')}} – {{\Carbon\Carbon::parse($b->tanggal_selesai)->format('d/m/Y')}}</dd></div>
             <div><dt>Estimasi total</dt><dd>Rp {{number_format($estimate['total'],0,',','.')}}@if($estimate['unknown_usage'] ?? false)<small class="estimate-unknown">Belum termasuk pemakaian yang belum diperkirakan</small>@endif</dd></div>
             <div class="booking-status-row"><dt>Status booking</dt><dd>@include('market.status-badge',['status'=>$b->status_booking])</dd></div>
+            @if($b->status_booking === 'DIKONFIRMASI')
+                <div><dt>Status pembayaran</dt><dd>@include('market.payment-status', ['booking' => $b])</dd></div>
+            @endif
             <div><dt>Status tempat</dt><dd>@include('market.status-badge',['status'=>$b->tempat->status_tempat])</dd></div>
         </dl>
         <p class="booking-duration">@include('market.table-icon',['icon'=>'info'])<span>Pembayaran tidak diproses di TemuLapak.@if($b->status_booking==='MENUNGGU_KONFIRMASI') Anda masih bisa membatalkan selama menunggu konfirmasi.@endif</span></p>
@@ -30,6 +33,8 @@
 @endif
 @include('market.booking-cost-summary')
 @if($owner)</div><aside class="panel stack"><h2>Keputusan</h2><p class="infostrip">Status booking · {{ucfirst(strtolower(str_replace('_',' ',$b->status_booking)))}}</p>
+@include('market.payment-status', ['booking' => $b])
+@include('market.confirm-payment', ['booking' => $b])
 @if($b->status_booking==='MENUNGGU_KONFIRMASI')<form class="stack" method="post" action="/pemilik/booking/{{$b->id_booking}}/keputusan">@csrf<label>Alasan jika ditolak<textarea name="alasan">{{old('alasan')}}</textarea></label><button name="status" value="DIKONFIRMASI">Konfirmasi Booking</button><button class="secondary" name="status" value="DITOLAK" data-confirm-title="Tolak pengajuan booking?" data-confirm-message="Pastikan alasan penolakan sudah diisi sebelum menolak booking ini." data-confirm-ok="Ya, tolak booking" data-confirm-tone="danger">Tolak Booking</button></form>@endif @if($b->alasan_penolakan)<p>{{$b->alasan_penolakan}}</p>@endif<a href="/pemilik/booking">Kembali ke Booking Masuk</a></aside>
 @else @if($b->alasan_penolakan)<p>{{$b->alasan_penolakan}}</p>@endif <div class="actions"><a class="btn" href="/booking">Lihat Booking Saya</a><a class="btn secondary" href="/cari">Cari Lapak Lain</a></div>@endif</div>
 </div>

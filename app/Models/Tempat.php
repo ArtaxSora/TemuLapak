@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ListingPhotos;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -35,9 +36,7 @@ class Tempat extends Model
             return 'Belum ada foto';
         }
         foreach ($this->photos as $photo) {
-            $root = realpath(public_path());
-            $path = realpath(public_path(ltrim($photo->url_foto, '/')));
-            if (! $path || ! str_starts_with($path, $root.DIRECTORY_SEPARATOR) || ! is_file($path) || ! @getimagesize($path)) {
+            if (! ListingPhotos::readable($photo->url_foto)) {
                 return 'Data rusak: foto tidak bisa dibuka';
             }
         }

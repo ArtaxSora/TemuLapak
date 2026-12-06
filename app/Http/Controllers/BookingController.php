@@ -77,6 +77,9 @@ class BookingController extends Controller
     {
         $owner = $r->user()->peran === 'PEMILIK';
         $q = Booking::forUser($r->user())->with(['tempat.rules', 'tempat.photos', 'penyewa', 'ulasan']);
+        if (! $owner) {
+            $q->with(['tempat.pemilik', 'tempat.fees']);
+        }
         $r->validate(['dari' => 'nullable|date_format:Y-m-d', 'sampai' => 'nullable|date_format:Y-m-d']);
         if ($r->filled('status')) {
             $q->where('status_booking', $r->status);
@@ -104,6 +107,23 @@ class BookingController extends Controller
     public function cancel(Request $r, int $id)
     {
         return $this->change($r, $id, 'DIBATALKAN', null);
+    }
+
+    public function confirmPayment(Request $request, int $id)
+    {
+        Booking::resolveConnection()->transaction(function () use ($request, $id) {
+            $booking = Booking::forUser($request->user())->lockForUpdate()->findOrFail($id);
+            if ($booking->status_booking !== 'DIKONFIRMASI') {
+                throw ValidationException::withMessages(['booking' => 'Konfirmasi booking sebelum menandai pembayaran.']);
+            }
+
+            if (! $booking->pembayaran_dikonfirmasi_pada) {
+                $booking->pembayaran_dikonfirmasi_pada = now();
+                $booking->save();
+            }
+        });
+
+        return back()->with('ok', 'Pembayaran ditandai sudah dibayar.');
     }
 
     private function change(Request $r, int $id, string $status, ?string $reason)

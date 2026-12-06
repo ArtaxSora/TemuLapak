@@ -2,7 +2,7 @@
 @section('title','Kelola tempat')
 @push('styles')
 <link rel="stylesheet" href="/listing-editor.css">
-<script defer src="/listing-editor.js"></script>
+<script defer src="/listing-editor.js?v=2"></script>
 @endpush
 @php
 $defaultPeriod = old('satuan_harga',$item?->satuan_harga ?? 'bulan');
@@ -20,8 +20,9 @@ $feeRows = collect(old('biaya',$fees->map(fn($f)=>[
     <div class="photo-drop" data-photo-drop>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 16V3m-6 6 6-6 6 6M4 18v3h16v-3"/></svg>
         <strong>Unggah foto tempat</strong>
-        <p>Format JPG atau PNG, maksimal 2 MB per foto. Tambahkan 1–8 foto.</p>
-        <input id="listing-photos" name="foto[]" type="file" accept="image/jpeg,image/png" multiple hidden>
+        <p>Format JPG atau PNG, maksimal 10 MB per foto. Tambahkan 1–8 foto.</p>
+        <input id="listing-photos" name="foto[]" type="file" accept="image/jpeg,image/png" multiple hidden
+            data-upload-url="/pemilik/foto-sementara" @if(config('lapak.photo_storage') === 'supabase') data-direct-upload @endif>
         <button type="button" class="secondary" data-choose-photos>Pilih Foto</button>
         <small>Atau tarik foto ke area ini</small>
     </div>
@@ -51,4 +52,21 @@ $feeRows = collect(old('biaya',$fees->map(fn($f)=>[
     </div>
     <template id="fee-template">@include('market.fee-other',['key'=>'__INDEX__','fee'=>['periode'=>'bulan']])</template>
 </section>
-<div class="panel stack"><h2 id="bagian-4">4. Aturan sewa</h2>@foreach(['durasi_minimal'=>'Durasi minimal','perpanjangan'=>'Ketentuan perpanjangan','sistem_pembayaran'=>'Sistem pembayaran','ketentuan_pembatalan'=>'Ketentuan pembatalan','denda_keterlambatan'=>'Denda keterlambatan'] as $k=>$v)<label>{{$v}}<input required name="{{$k}}" value="{{old($k,$rules?->$k)}}"></label>@endforeach</div><div class="panel stack"><h2 id="bagian-5">5. Ringkasan sebelum dikirim</h2><p>Periksa foto, fasilitas, rincian biaya, dan aturan sewa. Listing akan masuk antrean verifikasi admin setelah dikirim.</p><div class="actions"><button>Simpan dan ajukan verifikasi</button><a class="btn secondary" href="/pemilik/tempat">Batal</a></div></div></form></div>@endsection
+<section class="panel stack">
+    <h2 id="bagian-4">4. Aturan sewa</h2>
+    <p class="section-hint">Aturan ini tampil sebelum penyewa mengajukan booking. Jelaskan batas waktu, cara bayar, dan biaya jika ada.</p>
+    @foreach([
+        'durasi_minimal' => ['Durasi minimal', '3 bulan', 'Tulis angka dan satuan, misalnya 3 bulan atau 7 hari. Durasi ini dipakai saat menghitung booking.'],
+        'perpanjangan' => ['Ketentuan perpanjangan', 'Ajukan paling lambat 14 hari sebelum sewa berakhir', 'Sebutkan kapan dan bagaimana penyewa bisa memperpanjang sewa.'],
+        'sistem_pembayaran' => ['Sistem pembayaran', 'Transfer ke pemilik setelah booking dikonfirmasi', 'Sebutkan cara bayar dan kapan pembayaran jatuh tempo.'],
+        'ketentuan_pembatalan' => ['Ketentuan pembatalan', 'Batal sebelum konfirmasi tanpa biaya', 'Sebutkan batas waktu, biaya, atau pengembalian dana jika ada.'],
+        'denda_keterlambatan' => ['Denda keterlambatan', 'Rp25.000 per hari atau Tidak ada denda', 'Sebutkan nominal dan kapan denda mulai berlaku.'],
+    ] as $field => [$label, $example, $hint])
+        <label>{{ $label }} *
+            <input required name="{{ $field }}" maxlength="{{ $field === 'durasi_minimal' ? 255 : 2000 }}"
+                placeholder="{{ $example }}" aria-describedby="{{ $field }}-help" value="{{ old($field, $rules?->$field) }}">
+            <small id="{{ $field }}-help">{{ $hint }}</small>
+        </label>
+    @endforeach
+</section>
+<div class="panel stack"><h2 id="bagian-5">5. Ringkasan sebelum dikirim</h2><p>Periksa foto, fasilitas, rincian biaya, dan aturan sewa. Listing akan masuk antrean verifikasi admin setelah dikirim.</p><div class="actions"><button>Simpan dan ajukan verifikasi</button><a class="btn secondary" href="/pemilik/tempat">Batal</a></div></div></form></div>@endsection

@@ -6,10 +6,12 @@ use App\Models\AturanSewa;
 use App\Models\BiayaTambahan;
 use App\Models\Fasilitas;
 use App\Models\FotoTempat;
+use App\Models\PendingPhoto;
 use App\Models\Tempat;
 use App\Models\TempatFasilitas;
 use App\Models\Ulasan;
 use App\Support\Marketplace;
+use App\Support\ListingPhotos;
 use App\Support\Rupiah;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -27,7 +29,6 @@ class ListingController extends Controller
         Marketplace::expire();
 
         $items = Marketplace::cards()->where('status_verifikasi', 'DISETUJUI')->orderByDesc('id_tempat')->with(['fees', 'facilities'])->limit(3)->get();
-
         $heroSlides = Marketplace::cards()
             ->where('status_verifikasi', 'DISETUJUI')
             ->whereHas('photos')
@@ -163,7 +164,8 @@ class ListingController extends Controller
         }
         $listing = $r->validate(['alamat_lengkap' => 'nullable|string|max:255', 'ukuran' => 'nullable|string|max:80', 'nama_tempat' => 'required|string|max:255', 'jenis_tempat' => 'required|in:BOOTH,KIOS,RUKO', 'lokasi' => 'required|string|max:255', 'harga_sewa' => 'required|numeric|regex:/^[0-9]+$/|min:1|max:99999999999999', 'satuan_harga' => 'required|in:hari,minggu,bulan,tahun', 'kondisi_tempat' => 'required|string|max:3000', 'deskripsi' => 'nullable|string|max:6000']);
         $rules = $r->validate(['durasi_minimal' => 'required|string|max:255', 'perpanjangan' => 'required|string|max:2000', 'sistem_pembayaran' => 'required|string|max:2000', 'ketentuan_pembatalan' => 'required|string|max:2000', 'denda_keterlambatan' => 'required|string|max:2000']);
-        $r->validate(['fasilitas' => 'nullable|array', 'fasilitas.*' => ['distinct', Rule::exists(Fasilitas::class, 'id_fasilitas')], 'foto' => 'nullable|array|max:8', 'foto.*' => 'file|mimes:jpg,jpeg,png|max:2048', 'hapus' => 'nullable|array', 'hapus.*' => 'integer', 'biaya' => 'nullable|array|max:50', 'biaya.*' => 'array', 'biaya.*.metode' => 'nullable|in:termasuk,tetap,pemakaian', 'biaya.*.periode' => 'nullable|in:hari,minggu,bulan,tahun', 'biaya.*.satuan_pemakaian' => 'nullable|string|max:30', 'biaya.*.perkiraan_pemakaian' => 'nullable|numeric|min:0|max:1000000', 'biaya.*.nama' => 'nullable|string|max:255', 'biaya.*.nominal' => 'nullable|numeric|regex:/^[0-9]+$/|min:0|max:99999999999999']);
+        $r->validate(['fasilitas' => 'nullable|array', 'fasilitas.*' => ['distinct', Rule::exists(Fasilitas::class, 'id_fasilitas')], 'foto' => 'nullable|array|max:8', 'foto.*' => 'image|mimes:jpg,jpeg,png|max:'.ListingPhotos::MAX_KILOBYTES, 'hapus' => 'nullable|array', 'hapus.*' => 'integer', 'biaya' => 'nullable|array|max:50', 'biaya.*' => 'array', 'biaya.*.metode' => 'nullable|in:termasuk,tetap,pemakaian', 'biaya.*.periode' => 'nullable|in:hari,minggu,bulan,tahun', 'biaya.*.satuan_pemakaian' => 'nullable|string|max:30', 'biaya.*.perkiraan_pemakaian' => 'nullable|numeric|min:0|max:1000000', 'biaya.*.nama' => 'nullable|string|max:255', 'biaya.*.nominal' => 'nullable|numeric|regex:/^[0-9]+$/|min:0|max:99999999999999']);
+        $r->validate(['uploaded_photos' => 'nullable|array|max:8', 'uploaded_photos.*' => 'required|uuid|distinct']);
         $fees = [];
         foreach ($r->input('biaya', []) as $key => $row) {
             $mode = $row['metode'] ?? 'tetap';
@@ -189,6 +191,12 @@ class ListingController extends Controller
         $written = [];
         try {
             Tempat::resolveConnection()->transaction(function () use ($r, &$id, $listing, $rules, $fees, &$written) {
+                $tokens = $r->input('uploaded_photos', []);
+                $pending = PendingPhoto::whereIn('id', $tokens)->where('user_id', $r->user()->id)
+                    ->where('expires_at', '>', now())->lockForUpdate()->get()->keyBy('id');
+                if ($pending->count() !== count($tokens)) {
+                    throw ValidationException::withMessages(['uploaded_photos' => 'Unggahan foto sudah kedaluwarsa. Pilih ulang foto dan kirim kembali.']);
+                }
                 $values = $listing + ['status_verifikasi' => 'MENUNGGU', 'catatan_verifikasi' => null, 'id_admin' => null, 'diverifikasi_pada' => null];
                 if ($id) {
                     $owned = Tempat::query()->where('id_tempat', $id)->where('id_pemilik', $r->user()->id);
@@ -201,16 +209,23 @@ class ListingController extends Controller
                 FotoTempat::query()->whereIn('id_foto', $old->pluck('id_foto'))->delete();
                 $photos = FotoTempat::query()->where('id_tempat', $id);
                 $uploads = $r->file('foto', []);
-                $total = $photos->count() + count($uploads);
+                $total = $photos->count() + count($uploads) + $pending->count();
                 if ($total < 1 || $total > 8) {
                     throw ValidationException::withMessages(['foto' => 'Simpan 1 sampai 8 foto tempat.']);
                 }
                 $order = $photos->max('urutan') ?? 0;
                 foreach ($uploads as $file) {
-                    $name = $file->hashName();
-                    $file->move(public_path('uploads/lapak'), $name);
-                    $written[] = public_path('uploads/lapak/'.$name);
-                    FotoTempat::create(['id_tempat' => $id, 'url_foto' => '/uploads/lapak/'.$name, 'urutan' => ++$order]);
+                    $url = ListingPhotos::store($file);
+                    $written[] = $url;
+                    FotoTempat::create(['id_tempat' => $id, 'url_foto' => $url, 'urutan' => ++$order]);
+                }
+                foreach ($tokens as $token) {
+                    $photo = $pending->get($token);
+                    if (! ListingPhotos::validatePendingUpload($photo->url)) {
+                        throw ValidationException::withMessages(['uploaded_photos' => 'Salah satu foto belum terunggah atau bukan JPG/PNG yang valid.']);
+                    }
+                    FotoTempat::create(['id_tempat' => $id, 'url_foto' => $photo->url, 'urutan' => ++$order]);
+                    $photo->delete();
                 }
                 AturanSewa::updateOrCreate(['id_tempat' => $id], $rules);
                 Tempat::findOrFail($id)->facilities()->sync($r->input('fasilitas', []));
@@ -220,15 +235,13 @@ class ListingController extends Controller
                 }
                 Tempat::resolveConnection()->afterCommit(function () use ($old) {
                     foreach ($old as $photo) {
-                        if (str_starts_with($photo->url_foto, '/uploads/lapak/')) {
-                            @unlink(public_path('uploads/lapak/'.basename($photo->url_foto)));
-                        }
+                        ListingPhotos::delete($photo->url_foto);
                     }
                 });
             });
         } catch (\Throwable $e) {
             foreach ($written as $path) {
-                @unlink($path);
+                ListingPhotos::delete($path);
             }
             throw $e;
         }
